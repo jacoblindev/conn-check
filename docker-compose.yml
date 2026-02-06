@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # ----------------------------------------
+  # 1. FTP Server (Alpine FTP Server)
+  # ----------------------------------------
+  ftp-server:
+    image: delfer/alpine-ftp-server
+    container_name: sim-ftp
+    restart: always
+    ports:
+      - "21:21"
+      - "21100-21110:21100-21110"
+    environment:
+      USERS: "testuser|testpass"
+      ADDRESS: 127.0.0.1
+      MIN_PORT: 21100
+      MAX_PORT: 21110
+    volumes:
+      - ./test_data/ftp:/ftp/testuser
+
+  # ----------------------------------------
+  # 2. SSH & SFTP Server (LinuxServer OpenSSH)
+  #    Provides both SSH shell and SFTP access
+  # ----------------------------------------
+  ssh-sftp-server:
+    image: lscr.io/linuxserver/openssh-server:latest
+    container_name: sim-ssh-sftp
+    restart: always
+    ports:
+      - "2222:2222" # For SFTP test
+      - "2223:2222" # For SSH test (mapped to same internal port)
+    environment:
+      PUID: 1000
+      PGID: 1000
+      USER_NAME: testuser
+      PASSWORD_ACCESS: "true"
+      USER_PASSWORD: testpass
+      SUDO_ACCESS: "false"
+    volumes:
+      - ./test_data/ssh_sftp:/config
